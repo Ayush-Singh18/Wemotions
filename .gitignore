@@ -1,0 +1,10 @@
+/vendor/
+/node_modules/
+/public/uploads/
+/config/jwt/private.pem
+.env
+.env.local
+.env.*.local
+.DS_Store
+.vscode/
+.idea/

@@ -1,0 +1,48 @@
+version: "3.8"
+
+services:
+  php:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: wemotions_php
+    container_name: wemotions-php
+    volumes:
+      - ./:/app:cached
+      - ./vendor:/app/vendor:ro
+      - ./public/uploads:/app/public/uploads
+    ports:
+      - "8000:8000"
+    depends_on:
+      - db
+    environment:
+      APP_ENV: "dev"
+      COMPOSER_ALLOW_SUPERUSER: "1"
+    command: >
+      bash -lc "composer install --no-interaction --prefer-dist || true &&
+                php -S 0.0.0.0:8000 -t public"
+    restart: unless-stopped
+
+  db:
+    image: mysql:8.0
+    container_name: wemotions_db
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: wemotions
+      MYSQL_USER: user
+      MYSQL_PASSWORD: pass
+    ports:
+      - "3307:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+    restart: unless-stopped
+
+  adminer:
+    image: adminer
+    container_name: wemotions_adminer
+    restart: always
+    ports:
+      - "8080:8080"
+
+volumes:
+  db_data:
